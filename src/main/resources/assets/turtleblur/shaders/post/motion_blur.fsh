@@ -3,7 +3,7 @@
 uniform sampler2D InSampler;
 uniform sampler2D PrevSampler;
 
-layout(std140) uniform MotionBlurConfig {
+layout(std140) uniform TurtleBlurConfig {
     float BlendFactor;
 };
 

@@ -1,3 +1,8 @@
+# Gradle output and local caches
+.gradle/
+build/
+versions/*/build/
+
 # Compiled class file
 *.class
 

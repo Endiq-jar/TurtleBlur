@@ -1,4 +1,4 @@
-package seyit.motionblur.mixin;
+package com.endiq.turtleblur.mixin;
 
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.Pool;

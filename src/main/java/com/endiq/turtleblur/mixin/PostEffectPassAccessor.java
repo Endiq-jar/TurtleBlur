@@ -1,4 +1,4 @@
-package seyit.motionblur.mixin;
+package com.endiq.turtleblur.mixin;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import net.minecraft.client.gl.PostEffectPass;

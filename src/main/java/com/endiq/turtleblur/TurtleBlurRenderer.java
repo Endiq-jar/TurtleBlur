@@ -1,4 +1,4 @@
-package seyit.motionblur;
+package com.endiq.turtleblur;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
@@ -10,19 +10,19 @@ import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.render.DefaultFramebufferSet;
 import net.minecraft.client.util.Pool;
 import net.minecraft.util.Identifier;
-import seyit.motionblur.config.MotionBlurConfig;
-import seyit.motionblur.mixin.GameRendererAccessor;
-import seyit.motionblur.mixin.PostEffectPassAccessor;
-import seyit.motionblur.mixin.PostEffectProcessorAccessor;
+import com.endiq.turtleblur.config.TurtleBlurConfig;
+import com.endiq.turtleblur.mixin.GameRendererAccessor;
+import com.endiq.turtleblur.mixin.PostEffectPassAccessor;
+import com.endiq.turtleblur.mixin.PostEffectProcessorAccessor;
 
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-public final class MotionBlurRenderer {
+public final class TurtleBlurRenderer {
 
-    private static final Identifier EFFECT_ID = Identifier.of(MotionBlurMod.ID, "motion_blur");
-    private static final String UNIFORM_GROUP = "MotionBlurConfig";
+    private static final Identifier EFFECT_ID = Identifier.of(TurtleBlurMod.ID, "motion_blur");
+    private static final String UNIFORM_GROUP = "TurtleBlurConfig";
 
     private static PostEffectProcessor processor;
     private static GpuBuffer blendBuffer;
@@ -31,7 +31,7 @@ public final class MotionBlurRenderer {
     private static int lastWidth = -1;
     private static int lastHeight = -1;
 
-    private MotionBlurRenderer() {
+    private TurtleBlurRenderer() {
     }
 
     public static void render() {
@@ -41,7 +41,7 @@ public final class MotionBlurRenderer {
             return;
         }
 
-        int amount = MotionBlurConfig.getMotionBlurAmount();
+        int amount = TurtleBlurConfig.getMotionBlurAmount();
         if (amount <= 0) {
             resetHistory();
             return;
@@ -97,7 +97,7 @@ public final class MotionBlurRenderer {
             return processor;
         } catch (RuntimeException e) {
             if (!loadFailureLogged) {
-                MotionBlurMod.LOGGER.error("Failed to load motion blur post effect", e);
+                TurtleBlurMod.LOGGER.error("Failed to load motion blur post effect", e);
                 loadFailureLogged = true;
             }
             return null;

@@ -1,4 +1,4 @@
-package seyit.motionblur;
+package com.endiq.turtleblur;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.api.ClientModInitializer;
@@ -11,30 +11,30 @@ import net.minecraft.text.Text;
 import net.minecraft.resource.ResourceType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import seyit.motionblur.config.MotionBlurConfig;
+import com.endiq.turtleblur.config.TurtleBlurConfig;
 
-public class MotionBlurMod implements ClientModInitializer {
+public class TurtleBlurMod implements ClientModInitializer {
 
-    public static final String ID = "motionblur";
+    public static final String ID = "turtleblur";
     public static final Logger LOGGER = LoggerFactory.getLogger(ID);
 
     @Override
     public void onInitializeClient() {
-        MotionBlurConfig.load();
-        ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new MotionBlurResourceReloader());
+        TurtleBlurConfig.load();
+        ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new TurtleBlurResourceReloader());
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-                ClientCommandManager.literal("motionblur")
+                ClientCommandManager.literal("turtleblur")
                         .then(ClientCommandManager.argument("percent", IntegerArgumentType.integer(0, 100))
                                 .executes(context -> changeAmount(context.getSource(), IntegerArgumentType.getInteger(context, "percent"))))
         ));
 
-        HudRenderCallback.EVENT.register((context, tickCounter) -> MotionBlurRenderer.render());
+        HudRenderCallback.EVENT.register((context, tickCounter) -> TurtleBlurRenderer.render());
     }
 
     private static int changeAmount(FabricClientCommandSource src, int amount) {
-        MotionBlurConfig.setMotionBlurAmount(amount);
-        MotionBlurRenderer.resetHistory();
+        TurtleBlurConfig.setMotionBlurAmount(amount);
+        TurtleBlurRenderer.resetHistory();
         src.sendFeedback(Text.literal("Motion Blur: " + amount + "%"));
         return amount;
     }

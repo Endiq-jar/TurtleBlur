@@ -1,13 +1,13 @@
-package seyit.motionblur;
+package com.endiq.turtleblur;
 
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.util.Identifier;
 
-public final class MotionBlurResourceReloader implements IdentifiableResourceReloadListener, SynchronousResourceReloader {
+public final class TurtleBlurResourceReloader implements IdentifiableResourceReloadListener, SynchronousResourceReloader {
 
-    private static final Identifier ID = Identifier.of(MotionBlurMod.ID, "reload");
+    private static final Identifier ID = Identifier.of(TurtleBlurMod.ID, "reload");
 
     @Override
     public Identifier getFabricId() {
@@ -16,6 +16,6 @@ public final class MotionBlurResourceReloader implements IdentifiableResourceRel
 
     @Override
     public void reload(ResourceManager manager) {
-        MotionBlurRenderer.invalidate();
+        TurtleBlurRenderer.invalidate();
     }
 }

@@ -1,6 +1,6 @@
-package seyit.motionblur.config;
+package com.endiq.turtleblur.config;
 
-import seyit.motionblur.MotionBlurMod;
+import com.endiq.turtleblur.TurtleBlurMod;
 
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -10,11 +10,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-public class MotionBlurConfig {
+public class TurtleBlurConfig {
 
-    private static final String KEY = "motionblur.amount";
+    private static final String KEY = "turtleblur.amount";
     private static final int DEFAULT_AMOUNT = 50;
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve(MotionBlurMod.ID + ".properties");
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve(TurtleBlurMod.ID + ".properties");
 
     private static int motionBlurAmount = DEFAULT_AMOUNT;
 
@@ -45,7 +45,7 @@ public class MotionBlurConfig {
                 }
             }
         } catch (IOException | NumberFormatException e) {
-            MotionBlurMod.LOGGER.error("Failed to read motion blur config", e);
+            TurtleBlurMod.LOGGER.error("Failed to read motion blur config", e);
         }
 
         return DEFAULT_AMOUNT;
@@ -56,7 +56,7 @@ public class MotionBlurConfig {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, KEY + "=" + motionBlurAmount + System.lineSeparator(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            MotionBlurMod.LOGGER.error("Failed to save motion blur config", e);
+            TurtleBlurMod.LOGGER.error("Failed to save motion blur config", e);
         }
     }
 

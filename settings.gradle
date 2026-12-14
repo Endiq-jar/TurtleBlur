@@ -1,9 +1,22 @@
 pluginManagement {
     repositories {
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
+        maven { url = 'https://maven.fabricmc.net/' }
+        maven { url = 'https://maven.kikugie.dev/releases' }
         gradlePluginPortal()
     }
 }
+
+plugins {
+    id 'dev.kikugie.stonecutter' version '0.9.8'
+}
+
+stonecutter {
+    create(rootProject) {
+        versions('1.21.1', '1.21.4', '1.21.11')
+            .buildscript('build.gradle')
+        versions('26.2', '26.3')
+            .buildscript('build-modern.gradle')
+    }
+}
+
+rootProject.name = 'TurtleBlur'

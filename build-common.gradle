@@ -1,0 +1,68 @@
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+def mcVersion = project.minecraft_version
+def modernMinecraft = mcVersion.startsWith('26.')
+def targetJavaVersion = Integer.parseInt(project.target_java_version)
+def mixinCompatibility = modernMinecraft ? 'JAVA_25' : 'JAVA_21'
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    if (modernMinecraft) {
+        mappings loom.officialMojangMappings()
+    } else {
+        mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    }
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', mcVersion
+    inputs.property 'loader_version', project.loader_version
+    filteringCharset 'UTF-8'
+
+    filesMatching('fabric.mod.json') {
+        expand version: project.version,
+                minecraft_version: mcVersion,
+                loader_version: project.loader_version
+    }
+    filesMatching('turtleblur.mixins.json') {
+        expand compatibility_level: mixinCompatibility
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = targetJavaVersion
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    withSourcesJar()
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.archives_base_name}" }
+    }
+}
+
+publishing {
+    publications {
+        create('mavenJava', MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+    repositories { }
+}

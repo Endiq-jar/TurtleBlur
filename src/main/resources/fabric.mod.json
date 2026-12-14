@@ -1,26 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "motionblurx",
+  "id": "turtleblur",
   "version": "${version}",
-  "name": "MotionBlurX",
-  "description": "A Motion Blur Mod for Fabric 1.21.11",
+  "name": "TurtleBlur",
+  "description": "A lightweight temporal motion blur mod for Fabric.",
   "authors": [
-    "Seyit",
-    "Noryea"
+    "Endiq"
   ],
   "contact": {
-    "sources": "https://github.com/IseyitThe/MotionBlurX"
+    "sources": "https://github.com/Endiq-jar/TurtleBlur"
   },
   "license": "GPL-3.0",
-  "icon": "assets/motionblur/icon.png",
+  "icon": "assets/turtleblur/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "seyit.motionblur.MotionBlurMod"
+      "com.endiq.turtleblur.TurtleBlurMod"
     ]
   },
   "mixins": [
-    "motionblur.mixins.json"
+    "turtleblur.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
