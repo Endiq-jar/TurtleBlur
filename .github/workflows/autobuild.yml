@@ -47,12 +47,12 @@ jobs:
           gradle-version: '9.7.1'
 
       - name: Build Minecraft ${{ matrix.minecraft }}
-        run: gradle --no-daemon --stacktrace --console=plain :${{ matrix.minecraft }}:reportSharedInputs :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
+        run: gradle --no-daemon --info --stacktrace --console=plain :${{ matrix.minecraft }}:reportSharedInputs :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
 
       - name: Package target jar
         id: package
         if: success()
-        run: gradle --no-daemon --stacktrace --console=plain :${{ matrix.minecraft }}:jar 2>&1 | tee jar-build.log
+        run: gradle --no-daemon --info --stacktrace --console=plain :${{ matrix.minecraft }}:jar 2>&1 | tee jar-build.log
 
       - name: Report Gradle failure details
         if: failure()
@@ -71,7 +71,7 @@ jobs:
         if: success()
         run: |
           jars="$(find . -type f -name '*.jar' -not -path './.git/*' -print | paste -sd ', ' -)"
-          tasks="$(grep -hE 'Task .*:(compileJava|jar|remapJar)' gradle-build.log jar-build.log | tail -n 8 | paste -sd ' ' -)"
+          tasks="$(grep -hiE 'compileJava|NO-SOURCE|remapJar|source files|TurtleBlur ' gradle-build.log jar-build.log | tail -n 16 | paste -sd ' ' - | cut -c1-3000)"
           inputs="$(grep 'TurtleBlur ' gradle-build.log | paste -sd ' ' - | cut -c1-3000)"
           tail_output="$(tail -n 18 gradle-build.log | paste -sd ' ' - | cut -c1-3000)"
           echo "::notice title=Generated jars::${jars:-none found in workspace}"
