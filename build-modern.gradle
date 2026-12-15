@@ -3,4 +3,9 @@ plugins {
     id 'maven-publish'
 }
 
-apply from: rootProject.file('build-common.gradle')
+def commonScript = new File(project.projectDir, 'build-common.gradle')
+while (!commonScript.exists() && commonScript.parentFile != null) {
+    commonScript = new File(commonScript.parentFile, 'build-common.gradle')
+}
+if (!commonScript.exists()) throw new GradleException('Could not locate build-common.gradle')
+apply from: commonScript

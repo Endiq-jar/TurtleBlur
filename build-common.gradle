@@ -33,9 +33,7 @@ def mixinCompatibility = modernMinecraft ? 'JAVA_25' : 'JAVA_21'
 
 dependencies {
     minecraft "com.mojang:minecraft:${mcVersion}"
-    if (modernMinecraft) {
-        mappings loom.officialMojangMappings()
-    } else {
+    if (!modernMinecraft) {
         mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     }
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
