@@ -71,9 +71,11 @@ jobs:
           jars="$(find . -type f -name '*.jar' -not -path './.git/*' -print | paste -sd ', ' -)"
           tasks="$(grep -hE 'Task .*:(compileJava|jar|remapJar)' gradle-build.log jar-build.log | tail -n 8 | paste -sd ' ' -)"
           inputs="$(grep 'TurtleBlur ' gradle-build.log | paste -sd ' ' - | cut -c1-3000)"
+          tail_output="$(tail -n 18 gradle-build.log | paste -sd ' ' - | cut -c1-3000)"
           echo "::notice title=Generated jars::${jars:-none found in workspace}"
           echo "::notice title=Gradle compile and jar tasks::${tasks:-no matching task output}"
           echo "::notice title=Source diagnostics::${inputs:-diagnostic task produced no output}"
+          echo "::notice title=Gradle output tail::${tail_output:-no Gradle output captured}"
 
       - name: Upload mod jar
         if: success()
