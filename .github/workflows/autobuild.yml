@@ -47,7 +47,16 @@ jobs:
           gradle-version: '9.7.1'
 
       - name: Build Minecraft ${{ matrix.minecraft }}
-        run: gradle --no-daemon :${{ matrix.minecraft }}:build
+        run: gradle --no-daemon --stacktrace --console=plain :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
+
+      - name: Report Gradle failure details
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f gradle-build.log ]]; then
+            details="$(tail -n 12 gradle-build.log | tr '\n' ' ' | cut -c1-3500 | sed 's/%/%25/g; s/::/%3A%3A/g')"
+            echo "::error title=Gradle failure details::$details"
+          fi
 
       - name: Upload mod jar
         if: success()
