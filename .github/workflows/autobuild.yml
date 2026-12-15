@@ -61,7 +61,9 @@ jobs:
           log_file=gradle-build.log
           [[ -f jar-build.log ]] && log_file=jar-build.log
           if [[ -f "$log_file" ]]; then
-            details="$(tail -n 12 "$log_file" | paste -sd ' ' - | cut -c1-3500 | sed 's/%/%25/g; s/::/%3A%3A/g')"
+            details="$(grep -E -A2 'What went wrong:|^> |^Caused by:|Execution failed for task|Compilation failed| error:' "$log_file" | tail -n 14 | paste -sd ' ' -)"
+            [[ -z "$details" ]] && details="$(tail -n 12 "$log_file" | paste -sd ' ' -)"
+            details="$(printf '%s' "$details" | cut -c1-3500 | sed 's/%/%25/g; s/::/%3A%3A/g')"
             echo "::error title=Gradle failure details::$details"
           fi
 
