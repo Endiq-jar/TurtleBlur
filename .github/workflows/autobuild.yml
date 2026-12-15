@@ -59,14 +59,17 @@ jobs:
             echo "::error title=Gradle failure details::$details"
           fi
 
+      - name: Locate generated jars
+        if: success()
+        run: |
+          jars="$(find . -type f -name '*.jar' -not -path './.git/*' -print | paste -sd ', ' -)"
+          echo "::notice title=Generated jars::${jars:-none found in workspace}"
+
       - name: Upload mod jar
         if: success()
         uses: actions/upload-artifact@v7
         with:
           name: TurtleBlur-Minecraft-${{ matrix.minecraft }}
-          path: |
-            **/build/libs/*.jar
-            !**/*-sources.jar
-            !**/*-dev.jar
+          path: '**/*.jar'
           if-no-files-found: error
           retention-days: 14
