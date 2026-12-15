@@ -5,6 +5,15 @@ base {
     archivesName = project.archives_base_name
 }
 
+// Stonecutter runs each Minecraft target as a subproject. Compile the shared mod sources
+// from the controller project so every target packages the same Java and resources.
+sourceSets {
+    main {
+        java.srcDirs = [rootProject.file('src/main/java')]
+        resources.srcDirs = [rootProject.file('src/main/resources')]
+    }
+}
+
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
 }
