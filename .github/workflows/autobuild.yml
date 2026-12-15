@@ -69,7 +69,9 @@ jobs:
         if: success()
         run: |
           jars="$(find . -type f -name '*.jar' -not -path './.git/*' -print | paste -sd ', ' -)"
+          tasks="$(grep -hE 'Task .*:(compileJava|jar|remapJar)' gradle-build.log jar-build.log | tail -n 8 | paste -sd ' ' -)"
           echo "::notice title=Generated jars::${jars:-none found in workspace}"
+          echo "::notice title=Gradle compile and jar tasks::${tasks:-no matching task output}"
 
       - name: Upload mod jar
         if: success()
