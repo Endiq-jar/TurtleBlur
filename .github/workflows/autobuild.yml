@@ -47,21 +47,23 @@ jobs:
           gradle-version: '9.7.1'
 
       - name: Build Minecraft ${{ matrix.minecraft }}
-        id: build
         run: gradle --no-daemon --stacktrace --console=plain :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
 
+      - name: Package target jar
+        id: package
+        if: success()
+        run: gradle --no-daemon --stacktrace --console=plain :${{ matrix.minecraft }}:jar 2>&1 | tee jar-build.log
+
       - name: Report Gradle failure details
-        if: steps.build.outcome == 'failure'
+        if: failure()
         shell: bash
         run: |
-          if [[ -f gradle-build.log ]]; then
-            details="$(tail -n 12 gradle-build.log | tr '\n' ' ' | cut -c1-3500 | sed 's/%/%25/g; s/::/%3A%3A/g')"
+          log_file=gradle-build.log
+          [[ -f jar-build.log ]] && log_file=jar-build.log
+          if [[ -f "$log_file" ]]; then
+            details="$(tail -n 12 "$log_file" | paste -sd ' ' - | cut -c1-3500 | sed 's/%/%25/g; s/::/%3A%3A/g')"
             echo "::error title=Gradle failure details::$details"
           fi
-
-      - name: Package target jar
-        if: success()
-        run: gradle --no-daemon --console=plain :${{ matrix.minecraft }}:jar
 
       - name: Locate generated jars
         if: success()
