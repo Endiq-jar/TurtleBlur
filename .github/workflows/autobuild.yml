@@ -59,6 +59,10 @@ jobs:
             echo "::error title=Gradle failure details::$details"
           fi
 
+      - name: Package target jar
+        if: success()
+        run: gradle --no-daemon --console=plain :${{ matrix.minecraft }}:jar
+
       - name: Locate generated jars
         if: success()
         run: |
