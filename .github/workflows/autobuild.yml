@@ -47,11 +47,13 @@ jobs:
           gradle-version: '9.7.1'
 
       - name: Build Minecraft ${{ matrix.minecraft }}
+        shell: bash
         run: gradle --no-daemon --info --stacktrace --console=plain :${{ matrix.minecraft }}:reportSharedInputs :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
 
       - name: Package target jar
         id: package
         if: success()
+        shell: bash
         run: gradle --no-daemon --info --stacktrace --console=plain :${{ matrix.minecraft }}:jar 2>&1 | tee jar-build.log
 
       - name: Report Gradle failure details
