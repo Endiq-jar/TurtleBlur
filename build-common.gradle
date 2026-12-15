@@ -14,6 +14,14 @@ sourceSets {
     }
 }
 
+tasks.register('reportSharedInputs') {
+    doLast {
+        logger.lifecycle("TurtleBlur projectDir: ${project.projectDir}")
+        logger.lifecycle("TurtleBlur Java source dirs: ${sourceSets.main.java.srcDirs}")
+        logger.lifecycle("TurtleBlur Java source count: ${sourceSets.main.java.files.size()}")
+    }
+}
+
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
 }

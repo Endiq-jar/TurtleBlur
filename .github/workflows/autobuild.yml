@@ -47,7 +47,7 @@ jobs:
           gradle-version: '9.7.1'
 
       - name: Build Minecraft ${{ matrix.minecraft }}
-        run: gradle --no-daemon --stacktrace --console=plain :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
+        run: gradle --no-daemon --stacktrace --console=plain :${{ matrix.minecraft }}:reportSharedInputs :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
 
       - name: Package target jar
         id: package
@@ -70,8 +70,10 @@ jobs:
         run: |
           jars="$(find . -type f -name '*.jar' -not -path './.git/*' -print | paste -sd ', ' -)"
           tasks="$(grep -hE 'Task .*:(compileJava|jar|remapJar)' gradle-build.log jar-build.log | tail -n 8 | paste -sd ' ' -)"
+          inputs="$(grep 'TurtleBlur ' gradle-build.log | paste -sd ' ' - | cut -c1-3000)"
           echo "::notice title=Generated jars::${jars:-none found in workspace}"
           echo "::notice title=Gradle compile and jar tasks::${tasks:-no matching task output}"
+          echo "::notice title=Source diagnostics::${inputs:-diagnostic task produced no output}"
 
       - name: Upload mod jar
         if: success()
