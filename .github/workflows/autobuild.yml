@@ -47,10 +47,11 @@ jobs:
           gradle-version: '9.7.1'
 
       - name: Build Minecraft ${{ matrix.minecraft }}
+        id: build
         run: gradle --no-daemon --stacktrace --console=plain :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
 
       - name: Report Gradle failure details
-        if: failure()
+        if: steps.build.outcome == 'failure'
         shell: bash
         run: |
           if [[ -f gradle-build.log ]]; then
@@ -60,9 +61,12 @@ jobs:
 
       - name: Upload mod jar
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: TurtleBlur-Minecraft-${{ matrix.minecraft }}
-          path: versions/${{ matrix.minecraft }}/build/libs/*.jar
+          path: |
+            **/build/libs/*.jar
+            !**/*-sources.jar
+            !**/*-dev.jar
           if-no-files-found: error
           retention-days: 14
