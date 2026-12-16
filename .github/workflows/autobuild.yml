@@ -28,7 +28,7 @@ jobs:
 
     # Stonecutter configures every version subproject in every job. Run Gradle
     # on Java 25 so Loom's 26.x plugin can be configured even in 1.21.x jobs.
-    timeout-minutes: 30
+    timeout-minutes: 12
 
     steps:
       - name: Check out source
@@ -47,7 +47,7 @@ jobs:
 
       - name: Build Minecraft ${{ matrix.minecraft }}
         shell: bash
-        run: gradle --no-daemon --info --stacktrace --console=plain :${{ matrix.minecraft }}:reportSharedInputs :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
+        run: timeout --signal=INT --kill-after=30s 8m gradle --no-daemon --info --stacktrace --console=plain :${{ matrix.minecraft }}:reportSharedInputs :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
 
       - name: Package target jar
         id: package
