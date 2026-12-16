@@ -62,7 +62,8 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+    // Use the JVM running Gradle; options.release above still emits the
+    // target version's bytecode without requiring a second JDK toolchain.
     withSourcesJar()
 }
 
