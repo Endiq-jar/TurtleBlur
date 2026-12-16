@@ -14,22 +14,13 @@ concurrency:
 
 jobs:
   build:
-    name: Minecraft ${{ matrix.minecraft }}
+    name: Build all Minecraft targets
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - minecraft: '1.21.1'
-          - minecraft: '1.21.4'
-          - minecraft: '1.21.11'
-          - minecraft: '26.2'
-          - minecraft: '26.3'
+    timeout-minutes: 45
 
-    # Stonecutter configures every version subproject in every job. Run Gradle
-    # on Java 25 so Loom's 26.x plugin can be configured even in 1.21.x jobs.
-    timeout-minutes: 12
-
+    # All five targets share a Stonecutter configuration. A single Gradle
+    # invocation avoids reconfiguring and downloading Loom five times in
+    # parallel, while Java 25 can configure both the 1.21.x and 26.x Looms.
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -45,46 +36,39 @@ jobs:
         with:
           gradle-version: '9.7.1'
 
-      - name: Build Minecraft ${{ matrix.minecraft }}
+      - name: Build Minecraft 1.21.1, 1.21.4, 1.21.11, 26.2, and 26.3
         shell: bash
-        run: timeout --signal=INT --kill-after=30s 8m gradle --no-daemon --info --stacktrace --console=plain :${{ matrix.minecraft }}:reportSharedInputs :${{ matrix.minecraft }}:build 2>&1 | tee gradle-build.log
-
-      - name: Package target jar
-        id: package
-        if: success()
-        shell: bash
-        run: gradle --no-daemon --info --stacktrace --console=plain :${{ matrix.minecraft }}:jar 2>&1 | tee jar-build.log
+        run: timeout --signal=INT --kill-after=60s 35m gradle --no-daemon --max-workers=2 --info --stacktrace --console=plain :1.21.1:build :1.21.4:build :1.21.11:build :26.2:build :26.3:build 2>&1 | tee gradle-build.log
 
       - name: Report Gradle failure details
         if: failure()
         shell: bash
         run: |
-          log_file=gradle-build.log
-          [[ -f jar-build.log ]] && log_file=jar-build.log
-          if [[ -f "$log_file" ]]; then
-            details="$(grep -inE 'What went wrong|Could not|cannot|error|exception|failed|unable|unknown property|no such' "$log_file" | head -n 20 | paste -sd ' ' -)"
-            [[ -z "$details" ]] && details="$(tail -n 12 "$log_file" | paste -sd ' ' -)"
+          if [[ -f gradle-build.log ]]; then
+            details="$(grep -inE 'What went wrong|Could not|cannot|error|exception|failed|unable|unknown property|no such' gradle-build.log | head -n 20 | paste -sd ' ' -)"
+            [[ -z "$details" ]] && details="$(tail -n 20 gradle-build.log | paste -sd ' ' -)"
             details="$(printf '%s' "$details" | cut -c1-3500 | sed 's/%/%25/g; s/::/%3A%3A/g')"
             echo "::error title=Gradle failure details::$details"
           fi
 
       - name: Locate generated jars
         if: success()
+        shell: bash
         run: |
-          jars="$(find . -type f -name '*.jar' -not -path './.git/*' -print | paste -sd ', ' -)"
-          tasks="$(grep -hiE 'compileJava|NO-SOURCE|remapJar|source files|TurtleBlur ' gradle-build.log jar-build.log | tail -n 16 | paste -sd ' ' - | cut -c1-3000)"
-          inputs="$(grep 'TurtleBlur ' gradle-build.log | paste -sd ' ' - | cut -c1-3000)"
-          tail_output="$(tail -n 18 gradle-build.log | paste -sd ' ' - | cut -c1-3000)"
-          echo "::notice title=Generated jars::${jars:-none found in workspace}"
-          echo "::notice title=Gradle compile and jar tasks::${tasks:-no matching task output}"
-          echo "::notice title=Source diagnostics::${inputs:-diagnostic task produced no output}"
-          echo "::notice title=Gradle output tail::${tail_output:-no Gradle output captured}"
+          jars="$(find versions -type f -path '*/build/libs/*.jar' -print | sort)"
+          printf '%s\n' "$jars"
+          for version in 1.21.1 1.21.4 1.21.11 26.2 26.3; do
+            if ! find "versions/$version/build/libs" -maxdepth 1 -type f -name '*.jar' -print -quit | grep -q .; then
+              echo "No JAR was generated for Minecraft $version" >&2
+              exit 1
+            fi
+          done
 
-      - name: Upload mod jar
+      - name: Upload mod jars
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: TurtleBlur-Minecraft-${{ matrix.minecraft }}
-          path: '**/*.jar'
+          name: TurtleBlur-all-Minecraft-targets
+          path: 'versions/*/build/libs/*.jar'
           if-no-files-found: error
           retention-days: 14
